@@ -126,14 +126,6 @@ export function formatUtcTime(valueMs: number): string {
 	return utcTimeFormatter.format(new Date(valueMs));
 }
 
-export function formatTimeOfDay(valueMs: number, offsetSeconds = 0): string {
-	const utcTime = formatUtcTime(valueMs);
-	const localTime = utcTimeFormatter.format(new Date(valueMs + offsetSeconds * 1000));
-	const offsetHours = offsetSeconds / 3600;
-
-	return `Heure locale : ${localTime} (UTC+${offsetHours})\nHeure UTC : ${utcTime}`;
-}
-
 export function findNearestPointByX(points: TimelinePoint[], xValue: number): TimelinePoint | null {
 	if (!Array.isArray(points) || !points.length || !Number.isFinite(xValue)) return null;
 
@@ -191,13 +183,6 @@ export function mapToOptimizerType(type: string | undefined): OptimizerTurnpoint
 	if (normalizedType === 'goal') return 'goal';
 
 	return 'turnpoint';
-}
-
-export function getTurnpointLabel(turnpoint: Turnpoint, index: number): string {
-	const name = turnpoint?.waypoint?.name || `Task Point ${index}`;
-	const type = turnpoint?.type;
-
-	return type ? `${type}: ${name}` : name;
 }
 
 export function createGeoJSONCircle(center: [number, number], radiusInKm: number, points = 64): {

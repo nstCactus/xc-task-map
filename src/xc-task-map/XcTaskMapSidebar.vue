@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { renderMessageTemplate, xcTaskMapMessages } from '../messages';
-import { getTurnpointLabel } from './utils';
 import { useI18n } from 'vue-i18n';
 import type { NormalizedTrack, SidebarTab, TrackState, Turnpoint } from './types';
 
@@ -45,6 +44,13 @@ function tf(key: string, params: Record<string, unknown> = {}): string {
 
     const fallback = fallbackMessages[key] ?? key;
     return renderMessageTemplate(fallback, params);
+}
+
+function getTurnpointDisplayLabel(turnpoint: Turnpoint, index: number): string {
+    const name = turnpoint?.waypoint?.name || tf('xc-task-map.turnpoint.default-name', { index });
+    const type = turnpoint?.type;
+
+    return type ? `${type}: ${name}` : name;
 }
 </script>
 
@@ -94,7 +100,7 @@ function tf(key: string, params: Record<string, unknown> = {}): string {
                     @mouseenter="emit('hover-turnpoint', index)"
                     @mouseleave="emit('clear-hovered-turnpoint')"
                 >
-                    <p class="xc-task-map-sidebar__turnpoint-title">{{ getTurnpointLabel(turnpoint, index) }}</p>
+                    <p class="xc-task-map-sidebar__turnpoint-title">{{ getTurnpointDisplayLabel(turnpoint, index) }}</p>
                     <p class="xc-task-map-sidebar__turnpoint-meta">
                         {{ turnpoint?.radius || 0 }} m
                         -

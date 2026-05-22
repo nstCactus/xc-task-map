@@ -2,7 +2,9 @@
 import {Chart, registerables} from 'chart.js';
 import {getRelativePosition} from 'chart.js/helpers';
 import {computed, markRaw, nextTick, onBeforeUnmount, ref, shallowRef, watch} from 'vue';
-import {findNearestPointByX, formatTimeOfDay, formatUtcTime} from './utils';
+import {findNearestPointByX, formatUtcTime} from './utils';
+import { renderMessageTemplate, xcTaskMapMessages } from '../messages';
+import { useI18n } from 'vue-i18n';
 import type {ChartTrack, HoveredProfilePointPayload, TimeDomain, TimelinePoint} from './types';
 
 Chart.register(...registerables);
@@ -43,6 +45,20 @@ const emit = defineEmits<{
 const chartCanvas = ref<HTMLCanvasElement | null>(null);
 const elevationChart = shallowRef<Chart<'line'> | null>(null);
 const tooltipState = ref<TooltipState | null>(null);
+
+const { t } = useI18n({ useScope: 'global' });
+const fallbackMessages: Record<string, string> = xcTaskMapMessages.en;
+
+function tf(key: string, params: Record<string, unknown> = {}): string {
+    const translated = t(key, params);
+
+    if (translated !== key) {
+        return translated;
+    }
+
+    const fallback = fallbackMessages[key] ?? key;
+    return renderMessageTemplate(fallback, params);
+}
 
 const tracksSignature = computed(() => props.tracks
         .map((track) => {
@@ -209,14 +225,14 @@ function syncElevationChart(): void {
                         },
                         title: {
                             display: true,
-                            text: 'Heure UTC',
+                            text: tf('xc-task-map.elevation-profile.x-axis'),
                         },
                     },
                     y: {
                         type: 'linear',
                         title: {
                             display: true,
-                            text: 'Elevation (m)',
+                            text: tf('xc-task-map.elevation-profile.y-axis'),
                         },
                     },
                 },
@@ -229,25 +245,6 @@ function syncElevationChart(): void {
                     },
                     tooltip: {
                                 enabled: false,
-                        callbacks: {
-                            title: (items) => {
-                                const first = items[0];
-                                if (!first) return '';
-                                const parsedX = first.parsed?.x;
-                                if (typeof parsedX !== 'number' || !Number.isFinite(parsedX)) return '';
-                                const datasetIndex = first.datasetIndex ?? 0;
-                                const track = props.tracks[datasetIndex];
-                                const offset = track?.timezoneOffsetSeconds ?? 0;
-                                return formatTimeOfDay(parsedX, offset);
-                            },
-                            label: (item) => {
-                                const elevationMeters = Number(item.parsed?.y);
-                                if (!Number.isFinite(elevationMeters)) return '';
-
-                                const trackLabel = item.dataset?.label ? `${item.dataset.label}: ` : '';
-                                return `${trackLabel}${Math.round(elevationMeters)} m`;
-                            },
-                        },
                     },
                 },
             },
@@ -308,7 +305,7 @@ onBeforeUnmount(() => {
             class="xc-task-elevation-profile"
     >
         <p v-if="!props.tracks.length" class="xc-task-elevation-profile__empty">
-            Select at least one loaded track to display elevation timeline.
+            {{ tf('xc-task-map.elevation-profile.empty') }}
         </p>
         <canvas
                 v-else
@@ -338,8 +335,8 @@ onBeforeUnmount(() => {
             >
                 <p class="xc-task-elevation-profile__tooltip-title">{{ tooltipState.track.title }}</p>
                 <p>{{ tooltipState.elevationMeters }} m</p>
-                <p>{{ tooltipState.localTime }} (local)</p>
-                <p>{{ tooltipState.utcTime }} (UTC)</p>
+                <p>{{ tf('xc-task-map.tooltip.local-time', { time: tooltipState.localTime }) }}</p>
+                <p>{{ tf('xc-task-map.tooltip.utc-time', { time: tooltipState.utcTime }) }}</p>
             </slot>
         </div>
     </div>

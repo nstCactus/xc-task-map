@@ -14,6 +14,10 @@ export const xcTaskMapMessages = {
     'xc-task-map.track.download-tooltip': "Download {name}'s IGC track",
     'xc-task-map.tooltip.local-time': 'Local time: {time}',
     'xc-task-map.tooltip.utc-time': 'UTC time: {time}',
+    'xc-task-map.elevation-profile.empty': 'Select at least one loaded track to display elevation timeline.',
+    'xc-task-map.elevation-profile.x-axis': 'UTC time',
+    'xc-task-map.elevation-profile.y-axis': 'Elevation (m)',
+    'xc-task-map.turnpoint.default-name': 'Task Point {index}',
   },
 } satisfies Record<string, Record<string, string>>;
 
