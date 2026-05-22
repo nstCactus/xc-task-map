@@ -46,7 +46,7 @@
     "@mapbox/timespace": "^2.0.4",
     "@studiometa/vue-mapbox-gl": "^2.5.0",
     "igc-parser": "^2.0.0",
-    "xc-task-optimizer": "^0.2.0"
+    "xc-task-optimizer": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^24.6.0",
