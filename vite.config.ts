@@ -12,11 +12,22 @@ export default defineConfig({
       formats: ['es', 'cjs'],
     },
     rollupOptions: {
-      external: ['vue', 'vue-i18n'],
+      external: [
+        'vue',
+        'vue-i18n',
+        /^mapbox-gl(\/.*)?$/,
+        /^@studiometa\/vue-mapbox-gl(\/.*)?$/,
+        /^chart\.js(\/.*)?$/,
+        /^igc-parser(\/.*)?$/,
+        /^@mapbox\/timespace(\/.*)?$/,
+        /^xc-task-optimizer(\/.*)?$/,
+      ],
       output: {
         globals: {
           vue: 'Vue',
           'vue-i18n': 'VueI18n',
+          'mapbox-gl': 'mapboxgl',
+          'chart.js': 'Chart',
         },
       },
     },
